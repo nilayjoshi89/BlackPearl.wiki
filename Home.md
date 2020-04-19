@@ -164,7 +164,3 @@ In this implementation, we have modified search to respect 3 properties on Perso
     }
 
 For complete solution, please refer to Demo application.
-
-***
-
-Let me know if you face any issue using this control or find any bug!
