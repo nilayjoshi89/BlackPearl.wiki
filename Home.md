@@ -43,26 +43,18 @@ However, if user needs customize these setting/filtering mechanism, he/she can p
 
 **ILookUpContract.cs**
 
-`public interface ILookUpContract`
-
-`{`
-
-	`/// Whether contract supports creation of new object from user entered text`
-	
-	`bool SupportsNewObjectCreation { get; }`
-	
-	`/// Method to check if item matches searchString`
-            
-	`bool IsItemMatchingSearchString(object sender, object item, string searchString);`
-            
-	`/// Checks if item matches searchString or not`
-            
-	`bool IsItemEqualToString(object sender, object item, string seachString);`
-            
-	`/// Creates object from provided string`
-            
-	`/// This method need to be implemented only when SupportsNewObjectCreation is set to true`
-            
-	`object CreateObject(object sender, string searchString);`
-
-`}`
+    public interface ILookUpContract
+	{
+		// Whether contract supports creation of new object from user entered text
+		bool SupportsNewObjectCreation { get; }
+		
+		// Method to check if item matches searchString
+		bool IsItemMatchingSearchString(object sender, object item, string searchString);
+				
+		// Checks if item matches searchString or not
+		bool IsItemEqualToString(object sender, object item, string seachString);
+				
+		// Creates object from provided string
+		// This method need to be implemented only when SupportsNewObjectCreation is set to true
+		object CreateObject(object sender, string searchString);
+	}
