@@ -94,7 +94,7 @@ We're setting DisplayMemberPath to Name to show Name of Person in control. We wa
 
 ![](https://github.com/nilayjoshi89/BlackPearl/blob/master/Docs/1_Control.png)
 
-**.xaml**
+**.XAML code:**
 
 	<controls:MultiSelectCombobox ItemSource="{Binding Source, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                               SelectedItems="{Binding SelectedItems, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -106,3 +106,65 @@ If we want filtering on more than one property or need different search/filter s
 
 ![](https://github.com/nilayjoshi89/BlackPearl/blob/master/Docs/2_Control.png)
 
+**.XAML code:**
+
+	<controls:MultiSelectCombobox ItemSource="{Binding Source, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              SelectedItems="{Binding SelectedItems2, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              DisplayMemberPath="Info"
+                                              ItemSeparator=";"
+                                              LookUpContract="{Binding AdvanceLookUpContract}"/>
+
+In Xaml, we have set DisplayMemberPath to Info property. Info is set to return Name, Company and ZipCode.
+
+**AdvanceLookUpContract.cs:**
+In this implementation, we have modified search to respect 3 properties on Person. If any of these 3 properties contain search string, item will be shown in Suggestion drop-down. Item is selected from ItemSource based on Name property. We have also set SupportsNewObjectCreation to true which means we can create new Person object using control. CreateObject is written to parse string in format `{Name},{Company},{Zip}`. By inputting string in this format ending with ItemSeparator, it will try to create an object out of inputted string. If it fails to create, it will remove User inputted string from UI. If it succeeds to create object, it will add newly created object to UI and SelectedItems after removing User entered text from UI.
+
+	public class AdvanceLookUpContract : MultiSelectCombobox.ILookUpContract
+    {
+        public bool SupportsNewObjectCreation => true;
+
+        public object CreateObject(object sender, string searchString)
+        {
+            if (searchString?.Count(c => c == ',') != 2)
+            {
+                return null;
+            }
+
+            var firstIndex = searchString.IndexOf(',');
+            var lastIndex = searchString.LastIndexOf(',');
+
+            return new Person()
+            {
+                Name = searchString.Substring(0, firstIndex),
+                Company = searchString.Substring(firstIndex + 1, lastIndex - firstIndex - 1),
+                Zip = searchString.Length >=lastIndex ? searchString.Substring(lastIndex + 1) : string.Empty
+            };
+        }
+
+        public bool IsItemEqualToString(object sender, object item, string seachString)
+        {
+            if (!(item is Person std))
+                return false;
+
+            return string.Compare(seachString, std.Name, System.StringComparison.InvariantCultureIgnoreCase) == 0;
+        }
+
+        public bool IsItemMatchingSearchString(object sender, object item, string searchString)
+        {
+            if (!(item is Person person))
+                return false;
+
+            if (string.IsNullOrEmpty(searchString))
+                return true;
+
+            return person.Name?.ToLower()?.Contains(searchString?.ToLower()) == true
+                || person.Company.ToString().ToLower()?.Contains(searchString?.ToLower()) == true
+                || person.Zip?.ToLower()?.Contains(searchString?.ToLower()) == true;
+        }
+    }
+
+For complete solution, please refer to Demo application.
+
+***
+
+Let me know if you face any issue using this control or find any bug!
