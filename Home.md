@@ -5,6 +5,9 @@ This repo was created to put different basic WPF Custom-control/User-controls un
 WPF has ListBox control which lets user select more than one item. However, ListBox control UI doesn't have in-built support for searching/filtering. Developers have to do work around to provision one. Moreover, lot of mouse interaction is required. Yes, you may be able to do all completely using keyboard. On the other hand, Combobox has a very good UI which supports Searching and filtering. However, it doesn't support multiple selection.
 
 What if we can combine behavior of ListBox and goodness of Combobox UI? MultiSelectCombobox exactly does the same thing. It provides functionality of searching/filtering with multiple selection. MultiSelectCombobox tries to mimic UI behavior of ComboBox.
+
+## NuGet Package 
+https://www.nuget.org/packages/BlackPearl.Controls.Library/
 ***
 ## Feature
 * In built support for searching and filtering
