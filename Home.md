@@ -27,7 +27,7 @@ Control is designed to expose minimal properties which are required to make it w
 
 **2. SelectedItems (IList)** - This property will provide collection of items selected by user.
 
-**3. ItemSeparator (char)** - default value is ';'. In control, items are separated with ItemSeparator char. This is important if items contain spaces. Separator should be chosen carefully. Moreover, to indicate end of item while entering or forcing control to create new item based on current entered text, this character it used. Support for creation of new item is discussed later in this document.
+**3. ItemSeparator (char)** - default value is ';'. In control, items are separated with ItemSeparator char. This is important if items contain spaces. Separator should be chosen carefully. Moreover, to indicate end of item while entering or forcing control to create new item based on current entered text, this character it used. Also, if user enters text which does not match any item provided in collection or LookUpContract does not support creation of object from given text, user entered text will be removed from control UI. Support for creation of new item is discussed later in this document.
 
 **4. DisplayMemberPath (string)** - If ItemSource collection is of complex type, developer may need to override ToString() method of type or else can define DisplayMemberPath property. Default value is string.Empty.
 
@@ -58,3 +58,51 @@ However, if user needs customize these setting/filtering mechanism, he/she can p
 		// This method need to be implemented only when SupportsNewObjectCreation is set to true
 		object CreateObject(object sender, string searchString);
 	}
+
+**IsItemMatchingSearchString** - This function is called to filter suggestion item in drop-down list. User entered text is passed as parameter to this function. Return true if item should be displayed in suggestion drop-down for given text. Otherwise return false.
+
+**IsItemEqualToString** - This function is used to find item from collection based on user entered text.
+
+**CreateObject** - This function should only be implemented if SupportsNewObjectCreation is set to true. This function is called to create object based on provided text. Also, we can create complex object by entering comma separated value in control ending with ItemSeparator. 
+
+For example, if we have assigned collection of Complex type Student having two property Name and Age. ItemSeparator is set to ';'. Entered text can be - StudentNameHere, ThisIsAgeValue. Function will receive this text as input. Function should separate string by comma and then set first value to Name and second value to Age property and return Student object. This is one way of implementation. You can define parsing mechanism the way user want.
+
+**SupportsNewObjectCreation** - If this property is set to false, control will not allow user to select item other than provided collection (ItemSource). If this property is set to true, control will allow creation of new object. This is useful when control should let user add new object. Also eliminates need to create separate TextBox(es) and button to add new item in existing SelectedItems/ItemSource.
+
+Complete example is provided in Demo application. Sample implementation - [AdvanceLookUpContract](https://github.com/nilayjoshi89/BlackPearl/blob/master/BlackPearl.Controls.Demo/AdvanceLookUpContract.cs)
+
+**[DefaultLookUpContract](https://github.com/nilayjoshi89/BlackPearl/blob/master/BlackPearl.Controls.Library/Control/ILookUpContract.cs)** - If no new implementation is provided to control, this DefaultLookUpContract implementation is used. This contract uses string.StartsWith for searching and string.Equals for comparison. Both comparison is invariant of culture and case.
+
+## Usage
+
+Definition of Person
+
+    public class Person
+    {
+        public string Name { get; set; }
+        public string Company { get; internal set; }
+        public string City { get; internal set; }
+        public string Zip { get; internal set; }
+        public string Info
+        {
+            get => $"{Name} - {Company}({Zip})";
+        }
+    }
+
+### 1) Simple Scenario 
+We're setting DisplayMemberPath to Name to show Name of Person in control. We want to perform simple filtering on Name property. We only need to provide ItemSource and SelectedItems collection to control to function.
+
+![](https://github.com/nilayjoshi89/BlackPearl/blob/master/Docs/1_Control.png)
+
+**.xaml**
+
+	<controls:MultiSelectCombobox ItemSource="{Binding Source, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              SelectedItems="{Binding SelectedItems, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              DisplayMemberPath="Name"
+                                              ItemSeparator=";"/>
+
+### 2) Complex Scenario
+If we want filtering on more than one property or need different search/filter strategy. And/or also want to support creation of new Person from UI itself.
+
+![](https://github.com/nilayjoshi89/BlackPearl/blob/master/Docs/2_Control.png)
+
